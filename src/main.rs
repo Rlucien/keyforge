@@ -133,6 +133,52 @@ impl Wndows {
             State::App(..) => String::from(WINDOW_APP_TITLE),
         }
     }
+
+
+    fn update(&mut self, message: Self::Message) -> Command<Self::Message> 
+    {
+        if matches!(message, Message::CtrlC) {
+            match &mut self.state {
+                State::Installer(v) => v.stop(),
+                State::Daemon(v) => v.stop(),
+                State::App(v) => v.stop(),
+            };
+            return Command::none();
+        }
+    
+        match message {
+            Message::Service(msg) => match &mut self.state {
+                State::Daemon(daemon) => daemon.update(msg),
+                _ => Command::none(),
+            },
+            Message::Loader(msg) => match &mut self.state {
+                State::Login(login) => login.update(msg),
+                _ => Command::none(),
+            },
+            Message::Run(msg) => match &mut self.state {
+                State::App(app) => app.update(msg),
+                _ => Command::none(),
+            },
+            Message::Quit => Command::none(),
+        }
+    }
+
+    fn view(&self) -> Element<Self::Message> {
+        match &self.state {
+            State::Login(login) => login.view(),
+            State::Daemon(daemon) => daemon.view(),
+            State::App(app) => app.view(),
+        }
+    }
+
+
+    fn exit(&self) -> bool {
+        match &self.state {
+            State::Login(v) => v.exit(),
+            State::Daemon(v) => v.exit(),
+            State::App(v) => v.exit(),
+        }
+    }
 }
 
 
@@ -151,10 +197,10 @@ fn main() -> iced::Result {
             min_size: Some(Size::new(WINDOW_MIN_WIDTH, WINDOW_MIN_HEIGHT)),
             resizable: true,
             visible: true,
-            icon: window::icon::from_file_data(WINDOW_ICON, None).ok(),
+            icon: window::icon::from_file_data(WINDOW_LOGO_ICON, None).ok(),
             ..window::Settings::default()
         })
-        .theme(App::theme)
+        .theme(Wndows::theme)
         .centered()
         // .run_with(App::new())
         // .map_err(|e| e.into());

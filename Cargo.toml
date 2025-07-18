@@ -8,7 +8,7 @@ description = "Open source GUI application for something"
 homepage = "https://loyss.cn"
 license = "Apache-2.0"
 readme = "README.md"
-repository = "https://gitlab.com/rlucien1/keyforge.git"
+repository = "https://codeup.aliyun.com/66e18c06a586935aae39af96/loyss/keyforge.git"
 # build = "build.rs"
 
 #───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
