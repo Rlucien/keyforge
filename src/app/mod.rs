@@ -10,3 +10,10 @@ pub struct App {
     // context: Context,
     // config: DaemonConfig,
 }
+
+
+
+#[derive(Debug)]
+pub enum Message {
+    
+}

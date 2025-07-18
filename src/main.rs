@@ -31,7 +31,7 @@ mod login;
  * Import External Packages
  **************************************************************************************************/
 use iced::{
-    executor, application, window, Size
+    application, window, Size
 };
 use iced::{Application, Command, Element, Settings, Subscription};
 
@@ -42,12 +42,8 @@ use crate::app::{
     App
 };
 
-use crate::daemon::{
-    Service
-};
-use crate::login::{
-    Loader
-};
+use crate::daemon::{self, Daemon};
+use crate::login::{self, Login};
 
 /**************************************************************************************************
  * Import Internal Packages
@@ -62,6 +58,7 @@ const WINDOW_INITIAL_HEIGHT: f32 = 768.0;
 const WINDOW_MIN_WIDTH: f32 = 640.0;
 const WINDOW_MIN_HEIGHT: f32 = 480.0;
 
+
 /**************************************************************************************************
  * Define Structs
  **************************************************************************************************/
@@ -73,11 +70,10 @@ pub struct Wndows {
 /**************************************************************************************************
  * Define Enum
  **************************************************************************************************/
-#[derive(Debug, Clone)]
 enum State {
-    Login(Loader),
-    Daemon(Service),
-    App(Run),
+    Login(Login),
+    Daemon(Daemon),
+    App(App),
 }
 
 
@@ -86,21 +82,25 @@ enum State {
  **************************************************************************************************/
 #[derive(Debug)]
 pub enum Message {
-    Service(::Message),
+    Service(daemon::Message),
     Loader(login::Message),
     Run(app::Message),
     Quit,
 }
 
+
+/**************************************************************************************************
+ * Realize the Wndows Struct
+**************************************************************************************************/
 impl Wndows {
 
     fn new(config: Config) -> (Wndows, Command<Self::Message>) {
         match config {
-            Config::Install(config_path, network) => {
-                let (install, command) = Installer::new(config_path, network);
+            Config::Loader(config_path, network) => {
+                let (install, command) = Login::new(config_path, network);
                 (
                     Self {
-                        state: State::Installer(install),
+                        state: State::Login(install),
                     },
                     Command::batch(vec![
                         command.map(Message::Install),

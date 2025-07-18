@@ -1,5 +1,5 @@
 
-pub struct Service {
+pub struct Daemon {
     should_exit: bool,
     current: usize,
     // steps: Vec<Box<dyn Step>>,
@@ -7,4 +7,10 @@ pub struct Service {
     /// Context is data passed through each step.
     // context: Context,
     // config: DaemonConfig,
+}
+
+
+#[derive(Debug)]
+pub enum Message {
+    
 }
