@@ -18,7 +18,7 @@ repository = "https://codeup.aliyun.com/66e18c06a586935aae39af96/loyss/keyforge.
 # rand = "0.9.1"
 
 
-iced = { version = "0.13.1", features = ["canvas", "image", "svg", "web-colors"] }
+iced = { version = "0.13.1", default-features= false, features = ["tokio", "wgpu", "canvas", "image", "svg", "web-colors"] }
 
 # iced_aw = { version = "0.12.2", default-features = false, features = ["futures"] }
 

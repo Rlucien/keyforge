@@ -6,7 +6,7 @@ pub struct Login {
     current: usize,
     // steps: Vec<Box<dyn Step>>,
 
-    /// Context is data passed through each step.
+    /* Context is data passed through each step. */
     // context: Context,
     // config: DaemonConfig,
 }

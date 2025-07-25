@@ -21,34 +21,33 @@
 /**************************************************************************************************
  * Define Module
  **************************************************************************************************/
-
 mod app;
 mod daemon;
 mod login;
-
+mod config;
 
 /**************************************************************************************************
  * Import External Packages
  **************************************************************************************************/
 use iced::{
-    application, window, Size
+    Application, Element, Settings, executor, window, Size, Command
 };
-use iced::{Application, Command, Element, Settings, Subscription};
+
 
 /**************************************************************************************************
  * Import Internal Packages
 **************************************************************************************************/
-use crate::app::{
-    App
-};
+use crate::app::{App};
+use crate::daemon::{Daemon};
+use crate::login::{Login};
 
-use crate::daemon::{self, Daemon};
-use crate::login::{self, Login};
 
 /**************************************************************************************************
  * Import Internal Packages
 **************************************************************************************************/
 const WINDOW_LOGO_ICON: &[u8] = include_bytes!("../resources/logo/logo.png");
+
+
 const WINDOW_LOGIN_TITLE: &str = "KeyForge Login";
 const WINDOW_DAEMON_TITLE: &str = "KeyForge Daemon";
 const WINDOW_APP_TITLE: &str = "KeyForge Desktop";
@@ -62,7 +61,7 @@ const WINDOW_MIN_HEIGHT: f32 = 480.0;
 /**************************************************************************************************
  * Define Structs
  **************************************************************************************************/
-pub struct Wndows {
+pub struct KeyForge {
     state: State,
 }
 
@@ -90,39 +89,23 @@ pub enum Message {
 
 
 /**************************************************************************************************
- * Realize the Wndows Struct
+ * Realize the Application Struct
 **************************************************************************************************/
-impl Wndows {
+impl Application for KeyForge {
+    type Executor = executor::Default;
+    type Message = Message;
+    type Flags = ();
 
-    fn new(config: Config) -> (Wndows, Command<Self::Message>) {
-        match config {
-            Config::Loader(config_path, network) => {
-                let (install, command) = Login::new(config_path, network);
-                (
-                    Self {
-                        state: State::Login(install),
-                    },
-                    Command::batch(vec![
-                        command.map(Message::Install),
-                        Command::perform(Quit(), |_| Message::Quit),
-                    ]),
-                )
-            }
-            Config::Run(cfg) => {
-                let daemon_cfg =
-                    DaemonConfig::from_file(Some(cfg.revaultd_config_path.clone())).unwrap();
-                let (loader, command) = Loader::new(cfg, daemon_cfg);
-                (
-                    Self {
-                        state: State::Loader(loader),
-                    },
-                    Command::batch(vec![
-                        command.map(Message::Load),
-                        Command::perform(Quit(), |_| Message::Quit),
-                    ]),
-                )
-            }
-        }
+    fn new(_flags: ()) -> (KeyForge, Command<Message>) {
+        let (login, command) = Login::new();
+        (
+            Self {
+                state: State::Login(login),
+            },
+            Command::batch(vec![
+                command.map(Message::Loader),
+            ]),
+        )
     }
 
 
@@ -137,9 +120,9 @@ impl Wndows {
 
     fn update(&mut self, message: Self::Message) -> Command<Self::Message> 
     {
-        if matches!(message, Message::CtrlC) {
+        if matches!(message, Message::Quit) {
             match &mut self.state {
-                State::Installer(v) => v.stop(),
+                State::Login(v) => v.stop(),
                 State::Daemon(v) => v.stop(),
                 State::App(v) => v.stop(),
             };
@@ -162,6 +145,7 @@ impl Wndows {
             Message::Quit => Command::none(),
         }
     }
+
 
     fn view(&self) -> Element<Self::Message> {
         match &self.state {
@@ -190,20 +174,14 @@ impl Wndows {
  *    - Result: 返回应用程序的运行状态
  * Description: 程序的主函数，初始化应用程序并设置窗口属性
 **************************************************************************************************/
-fn main() -> iced::Result {
-    application(Wndows::title, Wndows::update, Wndows::view)
-        .window(window::Settings {
-            size: Size::new(WINDOW_INITIAL_WIDTH, WINDOW_INITIAL_HEIGHT),
-            min_size: Some(Size::new(WINDOW_MIN_WIDTH, WINDOW_MIN_HEIGHT)),
-            resizable: true,
-            visible: true,
-            icon: window::icon::from_file_data(WINDOW_LOGO_ICON, None).ok(),
-            ..window::Settings::default()
-        })
-        .theme(Wndows::theme)
-        .centered()
-        // .run_with(App::new())
-        // .map_err(|e| e.into());
-        .run()
+fn main() {
+    let mut settings = Settings::default();
+    settings.window.size = Size::new(WINDOW_INITIAL_WIDTH, WINDOW_INITIAL_HEIGHT);
+    settings.window.min_size = Some(Size::new(WINDOW_MIN_WIDTH, WINDOW_MIN_HEIGHT));
+    settings.window.resizable = true;
+    settings.window.decorations = true;
+    settings.window.transparent = false;
+    settings.antialiasing = true;
+    
+    KeyForge::run(settings).unwrap();
 }
-
