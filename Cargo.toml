@@ -24,12 +24,7 @@ members = ["common","desktop", "server",]
 # 声明公共依赖，所有成员通过 `xxx.workspace = true` 引用
 ## GUI 组件
 iced = { version = "0.13.1", features = ["tokio", "svg", "advanced", "lazy", "image"] }
-iced_aw = { version = "0.12.2", default-features = false, features = [
-    "drop_down",
-    "menu",
-    "number_input",
-    "wrap",
-] }
+iced_aw = { version = "0.12.2" }
 ## 异步运行时
 tokio = { version = "1.47.1", features = ["full"] }
 

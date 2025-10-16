@@ -1,5 +1,5 @@
 /**************************************************************************************************
- * @file app/mod.rs
+ * @file app.rs
  * @authors Lucien
  * @brief
  * @n the app module provides the main application structure and logic.
@@ -19,7 +19,7 @@
 
 
 /**************************************************************************************************
- * Import External Packages
+ * @n Import External Packages
 **************************************************************************************************/
 use std::sync::{Arc, Mutex};
 use iced::{
@@ -32,21 +32,16 @@ use iced::{
 };
 
 /**************************************************************************************************
- * Import Internal Packages
+ * @n Import Internal Packages
 **************************************************************************************************/
-
 use crate::utils::{
     Configs,
-    window::{PositionTuple, SizeTuple},
-    window::ConfigWindow,
+    configuration::{PositionTuple, SizeTuple, Configuration},
 };
-
-use crate::style::{
-    theme::Theme,
-    types::lang::{Language, UIText},
-}
+use crate::style::theme::Theme;
+use crate::style::types::lang::{Language, UIText};
 use crate::view::{
-    widget::pane,
+    widget::item::pane,
     menubar::{self, Menubar},
     sidebar::{self, Sidebar}, 
     body::{self, Body}, 
@@ -82,6 +77,7 @@ pub enum Message {
 #[derive(Debug, Clone)]
 pub struct App{
     // 应用共享状态
+    theme: Theme,
     pub cfg: Arc<Mutex<Configs>>,
     pub main_id: Option<Id>,
 
@@ -102,6 +98,7 @@ impl Default for App {
 
         Self {
             cfg,
+            theme: Theme::default(),
             main_id: None,
             menubar: Menubar::default(),
             sidebar: Sidebar::default(),
@@ -127,11 +124,10 @@ impl App {
     **********************************************************************************************/
     pub fn new(cfg: &Arc<Mutex<Configs>>) -> (Self, Task<Message>) {
         let app = Self {
-            // 与 main.rs中 app_settings.id 是不同类型
-            main_id: None,
-            // Configuration 
-            cfg: cfg.clone(),
-            // 初始化各组件状态
+            main_id: None,                  // 与 main.rs中 app_settings.id 是不同类型
+            theme: Theme::default(),
+            cfg: cfg.clone(),               // Configuration 
+
             menubar: Menubar::new(&cfg),
             sidebar: Sidebar::new(&cfg),
             body: Body::new(&cfg),
@@ -155,7 +151,7 @@ impl App {
      * Description: 获取应用标题
     **********************************************************************************************/
     pub fn title(&self) -> String {
-        UIText::Title.get(self.cfg.lock().unwrap().setting.language).to_string()
+        UIText::Title.get(self.cfg.lock().unwrap().window.language).to_string()
     }
 
 
@@ -169,8 +165,8 @@ impl App {
     **********************************************************************************************/
     pub fn theme(&self) -> Theme {
         // // 使用缓存的主题值，避免频繁获取锁和类型转换
-        // self.theme.clone()
-        self.cfg.lock().unwrap().setting.theme
+        self.theme.clone()
+        // self.cfg.lock().unwrap().setting.theme
     }
 
 
@@ -236,16 +232,17 @@ impl App {
             // 主题切换
             Message::ThemeChanged(theme) => {
                 // 更新配置中的主题并立即保存
-                if let Ok(mut config) = self.cfg.lock() {
-                    config.setting.theme = theme;
-                    // config.clone().store();
-                }
+                // if let Ok(mut config) = self.cfg.lock() {
+                //     config.setting.theme = theme;
+                //     // config.clone().store();
+                // }
+                self.theme = theme;
             }
             // 语言切换
             Message::LanguageChanged(language) => {
                 // 更新ctx中的语言设置并立即保存
                 if let Ok(mut config) = self.cfg.lock() {
-                    config.setting.language = language;
+                    config.window.language = language;
                     config.clone().store();
                 }
             }
@@ -338,12 +335,12 @@ impl App {
             } else {
                 // 配置获取失败时使用默认值
                 (
-                    ConfigWindow::SIDE_FULL_INITIAL_WIDTH,
-                    ConfigWindow::HEADER_INITIAL_HEIGHT,
-                    ConfigWindow::FOOTER_INITIAL_HEIGHT,
-                    (ConfigWindow::WINDOW_INITIAL_HEIGHT
-                        - ConfigWindow::HEADER_INITIAL_HEIGHT
-                        - ConfigWindow::FOOTER_INITIAL_HEIGHT
+                    Configuration::SIDE_FULL_INITIAL_WIDTH,
+                    Configuration::HEADER_INITIAL_HEIGHT,
+                    Configuration::FOOTER_INITIAL_HEIGHT,
+                    (Configuration::WINDOW_INITIAL_HEIGHT
+                        - Configuration::HEADER_INITIAL_HEIGHT
+                        - Configuration::FOOTER_INITIAL_HEIGHT
                     ).max(0.0)
                 )
             }

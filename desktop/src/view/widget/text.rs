@@ -27,15 +27,13 @@ use iced::{
 /**************************************************************************************************
  * Import Internal Packages
 **************************************************************************************************/
-use crate::app::{
-    style::types::{
-        font::{
-            LXGWWENKAI,
-            LXGWWENKAI_BOLD,
-            LXGWWENKAI_LIGHT,
-            FONT_ICON,
-        },
-    }
+use crate::style::types::{
+    font::{
+        LXGWWENKAI,
+        LXGWWENKAI_BOLD,
+        LXGWWENKAI_LIGHT,
+        FONT_ICON,
+    },
 };
 
 

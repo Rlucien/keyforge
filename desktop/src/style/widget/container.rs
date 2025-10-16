@@ -1,124 +1,55 @@
-/**************************************************************************************************
- * @file theme.rs
- * @authors Lucien
- * @brief
- * @n the app module provides the main application structure and logic.
- * @n It manages the application state, including the current page, sidebar mode,
- * @n body and footer pages, and window size.
- * @n It also handles user interactions and updates the view accordingly.
- * 
- * @version 0.1.0
- * @date 2025-06-24
- * 
- * @copyright
- * @n Copyright (c) 2021 by Loyss Studio., Division All rights reserved.
- * @n http://www.loyss.cn
- * 
-**************************************************************************************************/
+// Copyright (c) The Amphitheatre Authors. All rights reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
 
+use iced::widget::container::{transparent, Catalog, Style, StyleFn};
 
+use super::Theme;
 
-/**************************************************************************************************
- * Import External Packages
-**************************************************************************************************/
-use iced::{
-    border::Radius,
-    widget::{
-        container::{
-            Catalog, Style
-        },
-    },
-    Border, Background, Shadow, Vector,
-};
-
-
-/**************************************************************************************************
- * Import Internal Packages
-**************************************************************************************************/
-use crate::style::{
-    theme::Theme,
-};
-
-
-/**************************************************************************************************
- * 实现 Theme 样式管理的接口
-**************************************************************************************************/
 impl Catalog for Theme {
-    type Class<'a> = ContainerType;
+    type Class<'a> = StyleFn<'a, Self>;
 
     fn default<'a>() -> Self::Class<'a> {
-        Self::Class::default()
+        Box::new(transparent)
     }
 
     fn style(&self, class: &Self::Class<'_>) -> Style {
-        class.appearance(self)
+        class(self)
     }
 }
 
+pub fn sidebar(theme: &Theme) -> Style {
+    let palette = theme.palette();
+    let mut color = palette.background;
+    color.r += 0.05;
+    color.g += 0.05;
+    color.b += 0.05;
 
-/**************************************************************************************************
- * Enum ContainerType
-**************************************************************************************************/ 
-#[derive(Default)]
-pub enum ContainerType {
-    #[default]
-    Standard,
-    Round,
-    Alert,
+    Style {
+        background: Some(color.into()),
+        ..Style::default()
+    }
 }
 
+pub fn toolbar(theme: &Theme) -> Style {
+    let palette = theme.palette();
+    let mut color = palette.background;
+    color.r += 0.03;
+    color.g += 0.03;
+    color.b += 0.03;
 
-/**************************************************************************************************
- * Enum ContainerType Implement
-**************************************************************************************************/ 
-impl ContainerType {
-    fn appearance(&self, theme: &Theme) -> Style {
-        let colors = theme.palette();
-        Style {
-            background: Some(match self {
-                ContainerType::Standard => Background::Color(colors.card_base_fill_active),
-                ContainerType::Round => Background::Color(colors.card_base_fill_active),
-                ContainerType::Alert => Background::Color(colors.card_alert_fill_active),
-            }),
-            text_color: Some(match self {
-                ContainerType::Standard => colors.text_base_fill_active,
-                ContainerType::Round => colors.text_base_fill_active,
-                ContainerType::Alert => colors.text_alert_fill_active,
-            }),
-            border: Border {
-                radius: match self {
-                    ContainerType::Standard => Radius::new(4.0),
-                    ContainerType::Round => Radius::new(20.0),
-                    ContainerType::Alert => Radius::new(4.0),
-                },
-                width: match self {
-                    ContainerType::Standard => 1.0,
-                    ContainerType::Round => 1.0,
-                    ContainerType::Alert => 1.0,
-                },
-                color: match self {
-                    ContainerType::Standard => colors.card_base_fill_active,
-                    ContainerType::Round => colors.card_base_fill_active,
-                    ContainerType::Alert => colors.card_alert_fill_active,
-                },
-            },
-            shadow: match self {
-                ContainerType::Standard => Shadow {
-                    color: colors.card_base_fill_active,
-                    offset: Vector::new(3.0, 2.0),
-                    blur_radius: 4.0,
-            },
-                ContainerType::Round => Shadow {
-                    color: colors.card_base_fill_active,
-                    offset: Vector::new(3.0, 2.0),
-                    blur_radius: 4.0,
-                },
-                ContainerType::Alert => Shadow {
-                    color: colors.card_base_fill_active,
-                    offset: Vector::new(3.0, 2.0),
-                    blur_radius: 4.0,
-                },
-            },
-        }
+    Style {
+        background: Some(color.into()),
+        ..Style::default()
     }
 }

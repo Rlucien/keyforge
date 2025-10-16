@@ -16,8 +16,7 @@
 **************************************************************************************************/
 
 
-pub mod window;
-pub mod setting;
+pub mod configuration;
 
 
 /**************************************************************************************************
@@ -37,8 +36,7 @@ use std::{
  * Import Internal Packages
 **************************************************************************************************/
 use crate::utils::{
-    window::ConfigWindow, 
-    setting::ConfigSetting,
+    configuration::Configuration, 
 };
 
 
@@ -54,8 +52,7 @@ pub const APP_NAME_LOWERCASE: &str = "ecipher";
 **************************************************************************************************/
 #[derive(Default, Clone, PartialEq, Debug)]
 pub struct Configs {
-    pub setting: ConfigSetting,
-    pub window: ConfigWindow,
+    pub window: Configuration,
 }
 
 
@@ -74,8 +71,7 @@ impl Configs {
     **************************************************************************************************/
     pub fn load() -> Self {
         Configs {
-            setting: ConfigSetting::load(),
-            window: ConfigWindow::load(),
+            window: Configuration::load(),
         }
     }
 
@@ -89,7 +85,6 @@ impl Configs {
      * Description: 保存配置文件
     **************************************************************************************************/
     pub fn store(self) {
-        self.setting.store();
         self.window.store();
     }
 }

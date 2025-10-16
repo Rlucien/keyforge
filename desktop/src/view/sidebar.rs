@@ -35,8 +35,7 @@ use serde::{Serialize, Deserialize};
 **************************************************************************************************/
 use crate::utils::{
     Configs,
-    setting::ConfigSetting,
-    window::ConfigWindow,
+    configuration::Configuration,
 };
 use crate::style::types::{
     icon::FontIcon,
@@ -171,11 +170,13 @@ impl Sidebar {
                     match config.window.sidemode {
                 SideMode::Compact => {
                     config.window.sidemode = SideMode::Full;
-                    config.window.side_width = ConfigWindow::SIDE_FULL_INITIAL_WIDTH; // 使用常量定义的完整模式宽度
+                    // 使用常量定义的完整模式宽度
+                    config.window.side_width = Configuration::SIDE_FULL_INITIAL_WIDTH;
                 },
                 SideMode::Full => {
                     config.window.sidemode = SideMode::Compact;
-                    config.window.side_width = ConfigWindow::SIDE_COMPACT_INITIAL_WIDTH; // 使用常量定义的紧凑模式宽度
+                    // 使用常量定义的紧凑模式宽度
+                    config.window.side_width = Configuration::SIDE_COMPACT_INITIAL_WIDTH;
                 },
                     };
                     // 立即保存配置
@@ -206,8 +207,7 @@ impl Sidebar {
     pub fn view(&self) -> Element<Message> {
         // 一次性获取配置，避免频繁解锁
         let config = self.cfg.lock().unwrap();
-        let ConfigSetting { language, .. } = config.setting;
-        let ConfigWindow { side_width, sidemode, .. } = config.window;
+        let Configuration { language, side_width, sidemode, .. } = config.window;
         let item_height = 40.0;
 
         // 侧边栏模式切换按钮

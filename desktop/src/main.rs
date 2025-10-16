@@ -19,9 +19,9 @@
 
 
 mod app;
-// mod services;
-// mod models;
-// mod utils;
+mod view;
+mod style;
+mod utils;
 
 
 /**************************************************************************************************
@@ -40,8 +40,8 @@ use std::fs::{OpenOptions};
  * Import Internal Packages
 **************************************************************************************************/
 // use shared::{KeyRequest, KeyResponse, encrypt_message, decrypt_message};
-use app::App;
-use style::types::font::{
+use crate::app::App;
+use crate::style::types::font::{
     FONT_FAMILY_NAME,
     FONT_SIZE_BODY,
     LXGWWENKAI_BYTES,
@@ -49,11 +49,11 @@ use style::types::font::{
     LXGWWENKAI_LIGHT_BYTES,
     FONT_ICON_BYTES,
 };
-use config::{
+use crate::utils::{
     CONFIGS,
     APP_NAME_LOWERCASE,
-    window::{
-        ConfigWindow, ToSize, ToPosition,
+    configuration::{
+        Configuration, ToSize, ToPosition,
         WINDOW_ICON
     }
 };
@@ -76,7 +76,7 @@ async fn main() -> iced::Result {
 
     // 预构建窗口设置
     let window_settings = {
-        let ConfigWindow {size,position,min_size, .. 
+        let Configuration {size,position,min_size, .. 
         } = cfg.lock().unwrap().window;
 
         iced::window::Settings {
@@ -114,8 +114,8 @@ async fn main() -> iced::Result {
         .settings(app_settings)
         .window(window_settings)
         .subscription(App::subscription)
-        // .theme(App::theme)
+        .theme(App::theme)
         .scale_factor(App::scale_factor)
-        .run_with(move || App::new(&cfg))
+        .run_with(|| App::new(&cfg))
 
 }

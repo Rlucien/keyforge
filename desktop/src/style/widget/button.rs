@@ -1,312 +1,127 @@
-/**************************************************************************************************
- * @file app/style/component/button.rs
- * @authors Lucien
- * @brief
- * @n 按钮组件，提供应用程序的按键主题
- * 
- * @version 0.1.0
- * @date 2025-06-24
- * 
- * @copyright
- * @n Copyright (c) 2021 by Loyss Studio., Division All rights reserved.
- * @n http://www.loyss.cn
- * 
-**************************************************************************************************/
+// Copyright (c) The Amphitheatre Authors. All rights reserved.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
 
+use iced::theme::palette;
+use iced::widget::button::{Catalog, Status, Style, StyleFn};
+use iced::{border, Background};
 
+use super::Theme;
 
-
-/**************************************************************************************************
- * Import External Packages
-**************************************************************************************************/
-use iced::{
-    Border, Shadow, Vector, Background,
-    border::Radius,
-    widget::{
-        button::{Catalog, Status, Style}
-    },
-};
-
-
-/**************************************************************************************************
- * Import Internal Packages
-**************************************************************************************************/
-use crate::style::{
-    theme::Theme,
-};
-
-
-/**************************************************************************************************
- * Implement Catalog for Theme
-**************************************************************************************************/
 impl Catalog for Theme {
-    type Class<'a> = ButtonType;
+    type Class<'a> = StyleFn<'a, Self>;
 
     fn default<'a>() -> Self::Class<'a> {
-        Self::Class::default()
+        Box::new(primary)
     }
 
     fn style(&self, class: &Self::Class<'_>, status: Status) -> Style {
-        match status {
-            Status::Active => class.active(self),
-            Status::Pressed => class.pressed(self),
-            Status::Hovered => class.hovered(self),
-            Status::Disabled => class.disabled(self),
-        }
+        class(self, status)
     }
 }
 
+/// A primary button; denoting a main action.
+pub fn primary(theme: &Theme, status: Status) -> Style {
+    let palette = theme.extended_palette();
+    let base = styled(palette.primary.strong);
 
-/**************************************************************************************************
- * Enum ButtonType
-**************************************************************************************************/ 
-#[derive(Default)]
-pub enum ButtonType {
-    #[default]
-    Standard,
-    Round,
-    Alert,
+    match status {
+        Status::Active | Status::Pressed => base,
+        Status::Hovered => Style {
+            background: Some(Background::Color(palette.primary.base.color)),
+            ..base
+        },
+        Status::Disabled => disabled(base),
+    }
 }
 
+/// A secondary button; denoting a complementary action.
+pub fn secondary(theme: &Theme, status: Status) -> Style {
+    let palette = theme.extended_palette();
+    let base = styled(palette.secondary.base);
 
-/**************************************************************************************************
- * Enum ButtonType Implement
-**************************************************************************************************/ 
-impl ButtonType {
-
-    /**********************************************************************************************
-     * Function: active
-     * Parameter:
-     *    - self: ButtonType 实例
-     *    - theme: Theme 实例
-     * Return:
-     *    - Style: 按钮样式
-     * Description: 获取按钮的激活样式
-    **********************************************************************************************/
-    fn active(&self, theme: &Theme) -> Style {
-        let colors = theme.palette();
-        Style {
-            background: Some(match self {
-                ButtonType::Standard => Background::Color(colors.button_base_fill_active),
-                ButtonType::Round => Background::Color(colors.button_base_fill_active),
-                ButtonType::Alert => Background::Color(colors.button_alert_fill_active),
-            }),
-            border: Border {
-                radius: match self {
-                    ButtonType::Standard => Radius::new(4.0),
-                    ButtonType::Round => Radius::new(20.0),
-                    ButtonType::Alert => Radius::new(4.0),
-                },
-                width: match self {
-                    ButtonType::Standard => 0.0,
-                    ButtonType::Round => 0.0,
-                    ButtonType::Alert => 1.0,
-                },
-                color: match self {
-                    ButtonType::Standard => colors.button_base_border_active,
-                    ButtonType::Round => colors.button_base_border_active,
-                    ButtonType::Alert => colors.button_alert_border_active,
-                },
-            },
-            text_color: match self {
-                ButtonType::Standard => colors.text_base_fill_active,
-                ButtonType::Round => colors.text_base_fill_active,
-                ButtonType::Alert => colors.text_alert_fill_active,
-            },
-            shadow: match self {
-                ButtonType::Standard => Shadow {
-                    color: colors.button_base_fill_active, 
-                    offset: Vector::new(3.0, 2.0),
-                    blur_radius: 4.0, 
-                },
-                ButtonType::Round => Shadow {
-                    color: colors.button_base_fill_active, 
-                    offset: Vector::new(3.0, 2.0),
-                    blur_radius: 4.0, 
-                },
-                ButtonType::Alert => Shadow {
-                    color: colors.button_alert_fill_active, 
-                    offset: Vector::new(3.0, 2.0),
-                    blur_radius: 4.0, 
-                },
-            },
-        }
+    match status {
+        Status::Active | Status::Pressed => base,
+        Status::Hovered => Style {
+            background: Some(Background::Color(palette.secondary.strong.color)),
+            ..base
+        },
+        Status::Disabled => disabled(base),
     }
+}
 
-    /**********************************************************************************************
-     * Function: pressed
-     * Parameter:
-     *    - self: ButtonType 实例
-     *    - theme: Theme 实例
-     * Return:
-     *    - Style: 按钮样式
-     * Description: 获取按钮的按下样式
-    **********************************************************************************************/
-    fn pressed(&self, theme: &Theme) -> Style {
-        let colors = theme.palette();
-        Style {
-            background: Some(match self {
-                ButtonType::Standard => Background::Color(colors.button_base_fill_pressed),
-                ButtonType::Round => Background::Color(colors.button_base_fill_pressed),
-                ButtonType::Alert => Background::Color(colors.button_alert_fill_pressed),
-            }),
-            border: Border {
-                radius: match self {
-                    ButtonType::Standard => Radius::new(4.0),
-                    ButtonType::Round => Radius::new(20.0),
-                    ButtonType::Alert => Radius::new(4.0),
-                },
-                width: match self {
-                    ButtonType::Standard => 0.0,
-                    ButtonType::Round => 0.0,
-                    ButtonType::Alert => 1.0,
-                },
-                color: match self {
-                    ButtonType::Standard => colors.button_base_border_pressed,
-                    ButtonType::Round => colors.button_base_border_pressed,
-                    ButtonType::Alert => colors.button_alert_border_pressed,
-                },
-            },
-            text_color: match self {
-                ButtonType::Standard => colors.text_base_fill_pressed,
-                ButtonType::Round => colors.text_base_fill_pressed,
-                ButtonType::Alert => colors.text_alert_fill_pressed,
-            },
-            shadow: match self {
-                ButtonType::Standard => Shadow {
-                    color: colors.button_base_fill_pressed, 
-                    offset: Vector::new(3.0, 2.0),
-                    blur_radius: 4.0, 
-                },
-                ButtonType::Round => Shadow {
-                    color: colors.button_base_fill_pressed, 
-                    offset: Vector::new(3.0, 2.0),
-                    blur_radius: 4.0, 
-                },
-                ButtonType::Alert => Shadow {
-                    color: colors.button_base_fill_pressed, 
-                    offset: Vector::new(3.0, 2.0),
-                    blur_radius: 4.0, 
-                },
-            },
-        }
+/// A success button; denoting a good outcome.
+pub fn success(theme: &Theme, status: Status) -> Style {
+    let palette = theme.extended_palette();
+    let base = styled(palette.success.base);
+
+    match status {
+        Status::Active | Status::Pressed => base,
+        Status::Hovered => Style {
+            background: Some(Background::Color(palette.success.strong.color)),
+            ..base
+        },
+        Status::Disabled => disabled(base),
     }
+}
 
-    /**********************************************************************************************
-     * Function: hovered
-     * Parameter:
-     *    - self: ButtonType 实例
-     *    - theme: Theme 实例
-     * Return:
-     *    - Style: 按钮样式
-     * Description: 获取按钮的悬浮样式
-    **********************************************************************************************/
-    fn hovered(&self, theme: &Theme) -> Style {
-        let colors = theme.palette();
-        Style {
-            background: Some(match self {
-                ButtonType::Standard => Background::Color(colors.button_base_fill_hovered),
-                ButtonType::Round => Background::Color(colors.button_base_fill_hovered),
-                ButtonType::Alert => Background::Color(colors.button_alert_fill_pressed),
-            }),
-            border: Border {
-                radius: match self {
-                    ButtonType::Standard => Radius::new(4.0),
-                    ButtonType::Round => Radius::new(20.0),
-                    ButtonType::Alert => Radius::new(4.0),
-                },
-                width: match self {
-                    ButtonType::Standard => 0.0,
-                    ButtonType::Round => 0.0,
-                    ButtonType::Alert => 1.0,
-                },
-                color: match self {
-                    ButtonType::Standard => colors.button_base_border_hovered,
-                    ButtonType::Round => colors.button_base_border_hovered,
-                    ButtonType::Alert => colors.button_alert_border_hovered,
-                },
-            },
-            text_color: match self {
-                ButtonType::Standard => colors.text_base_fill_hovered,
-                ButtonType::Round => colors.text_base_fill_hovered,
-                ButtonType::Alert => colors.text_alert_fill_hovered,
-            },
-            shadow: match self {
-                ButtonType::Standard => Shadow {
-                    color: colors.button_base_fill_pressed, 
-                    offset: Vector::new(3.0, 2.0),
-                    blur_radius: 4.0, 
-                },
-                ButtonType::Round => Shadow {
-                    color: colors.button_base_fill_pressed, 
-                    offset: Vector::new(3.0, 2.0),
-                    blur_radius: 4.0, 
-                },
-                ButtonType::Alert => Shadow {
-                    color: colors.button_base_fill_pressed, 
-                    offset: Vector::new(3.0, 2.0),
-                    blur_radius: 4.0, 
-                },
-            },
-        }
+/// A danger button; denoting a destructive action.
+pub fn danger(theme: &Theme, status: Status) -> Style {
+    let palette = theme.extended_palette();
+    let base = styled(palette.danger.base);
+
+    match status {
+        Status::Active | Status::Pressed => base,
+        Status::Hovered => Style {
+            background: Some(Background::Color(palette.danger.strong.color)),
+            ..base
+        },
+        Status::Disabled => disabled(base),
     }
+}
 
-    /**********************************************************************************************
-     * Function: disabled
-     * Parameter:
-     *    - self: ButtonType 实例
-     *    - theme: Theme 实例
-     * Return:
-     *    - Style: 按钮样式
-     * Description: 获取按钮的禁用样式
-    **********************************************************************************************/
-    fn disabled(&self, theme: &Theme) -> Style {
-        let colors = theme.palette();
-        Style {
-            background: Some(match self {
-                ButtonType::Standard => Background::Color(colors.button_base_fill_disabled),
-                ButtonType::Round => Background::Color(colors.button_base_fill_disabled),
-                ButtonType::Alert => Background::Color(colors.button_alert_fill_disabled),
-            }),
-            border: Border {
-                radius: match self {
-                    ButtonType::Standard => Radius::new(4.0),
-                    ButtonType::Round => Radius::new(20.0),
-                    ButtonType::Alert => Radius::new(4.0),
-                },
-                width: match self {
-                    ButtonType::Standard => 0.0,
-                    ButtonType::Round => 0.0,
-                    ButtonType::Alert => 1.0,
-                },
-                color: match self {
-                    ButtonType::Standard => colors.button_base_border_disabled,
-                    ButtonType::Round => colors.button_base_border_disabled,
-                    ButtonType::Alert => colors.button_alert_border_disabled,
-                },
-            },
-            text_color: match self {
-                ButtonType::Standard => colors.text_base_fill_disabled,
-                ButtonType::Round => colors.text_base_fill_disabled,
-                ButtonType::Alert => colors.text_alert_fill_disabled,
-            },
-            shadow: match self {
-                ButtonType::Standard => Shadow {
-                    color: colors.button_base_fill_disabled, 
-                    offset: Vector::new(3.0, 2.0),
-                    blur_radius: 4.0, 
-                },
-                ButtonType::Round => Shadow {
-                    color: colors.button_base_fill_disabled, 
-                    offset: Vector::new(3.0, 2.0),
-                    blur_radius: 4.0, 
-                },
-                ButtonType::Alert => Shadow {
-                    color: colors.button_base_fill_disabled, 
-                    offset: Vector::new(3.0, 2.0),
-                    blur_radius: 4.0, 
-                },
-            },
-        }
+/// A text button; useful for links.
+pub fn text(theme: &Theme, status: Status) -> Style {
+    let palette = theme.extended_palette();
+
+    let base = Style {
+        text_color: palette.background.base.text,
+        ..Style::default()
+    };
+
+    match status {
+        Status::Active | Status::Pressed => base,
+        Status::Hovered => Style {
+            text_color: palette.background.base.text.scale_alpha(0.8),
+            ..base
+        },
+        Status::Disabled => disabled(base),
+    }
+}
+
+fn styled(pair: palette::Pair) -> Style {
+    Style {
+        background: Some(Background::Color(pair.color)),
+        text_color: pair.text,
+        border: border::rounded(2),
+        ..Style::default()
+    }
+}
+
+fn disabled(style: Style) -> Style {
+    Style {
+        background: style.background.map(|background| background.scale_alpha(0.5)),
+        text_color: style.text_color.scale_alpha(0.5),
+        ..style
     }
 }

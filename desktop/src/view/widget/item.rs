@@ -24,27 +24,25 @@ use iced::{
     widget::{
         center, Button, Row,
         horizontal_space, row,
+        container, Container
     },
     alignment::{
         Horizontal, Vertical
     },
 };
 
+
 /**************************************************************************************************
  * Import Internal Packages
 **************************************************************************************************/
-use crate::app::{
-    style::{
-        types::{
-            icon::FontIcon,
-            lang::UIText,
-        },
-        // widget::{
-        //     button::ButtonType
-        // },
+use crate::style::{
+    types::{
+        icon::FontIcon,
+        lang::UIText,
     },
-    view::widget::text,
 };
+use crate::view::widget::text;
+
 
 
 /**************************************************************************************************
@@ -218,3 +216,10 @@ pub struct Item<M> {
     pub sub_items: Option<Vec<Item<M>>>,     // 空表示叶子
 }
 
+pub fn pane<M>(
+        content: Element<M>,
+        w: Length,
+        h: Length,
+    ) -> Container<M> {
+    container(content).width(w).height(h).padding(2)
+}

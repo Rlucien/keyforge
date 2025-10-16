@@ -29,15 +29,16 @@ use log::{debug, warn, error};
 /**************************************************************************************************
  * Import Internal Packages
 **************************************************************************************************/
-use crate::app::view::sidebar::SideMode;
-use crate::app::config::APP_NAME_LOWERCASE;
+use crate::view::sidebar::SideMode;
+use crate::style::types::lang::Language;
+use crate::utils::APP_NAME_LOWERCASE;
 
 
 /**************************************************************************************************
  * ConfigWindow 结构体
 **************************************************************************************************/
 #[derive(Serialize, Deserialize, Copy, Clone, PartialEq, Debug)]
-pub struct ConfigWindow {
+pub struct Configuration {
     pub position: PositionTuple,
     pub size: SizeTuple,
     pub min_size: SizeTuple,
@@ -46,13 +47,15 @@ pub struct ConfigWindow {
     pub side_width: f32,
     pub header_height: f32,
     pub footer_height: f32,
+
+    pub language: Language,
 }
 
 
 /**************************************************************************************************
  * ConfigWindow 方法
 **************************************************************************************************/
-impl ConfigWindow {
+impl Configuration {
 
     /**********************************************************************************************
      * 常量定义
@@ -85,7 +88,7 @@ impl ConfigWindow {
      * load: 加载配置文件
     **********************************************************************************************/
     pub fn load() -> Self {
-        confy::load::<ConfigWindow>(
+        confy::load::<Configuration>(
             APP_NAME_LOWERCASE, 
             Self::WINDOW_FILE_NAME
         )
@@ -95,11 +98,11 @@ impl ConfigWindow {
             if let Err(store_err) = confy::store(
                 APP_NAME_LOWERCASE, 
                 Self::WINDOW_FILE_NAME, 
-                ConfigWindow::default()
+                Configuration::default()
             ) {
                 eprintln!("Failed to store default window config: {}", store_err);
             }
-            ConfigWindow::default()
+            Configuration::default()
         })
     }
 
@@ -119,9 +122,9 @@ impl ConfigWindow {
 
 
 /**************************************************************************************************
- * ConfigWindow 默认实现
+ * Configuration 默认实现
 **************************************************************************************************/
-impl Default for ConfigWindow {
+impl Default for Configuration {
     fn default() -> Self {
         Self {
             position: PositionTuple(
@@ -141,6 +144,8 @@ impl Default for ConfigWindow {
             side_width: Self::SIDE_FULL_INITIAL_WIDTH,
             header_height: Self::HEADER_INITIAL_HEIGHT,
             footer_height: Self::FOOTER_INITIAL_HEIGHT,
+            
+            language: Language::English,
         }
     }
 }

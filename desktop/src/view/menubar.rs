@@ -35,8 +35,7 @@ use iced::{
 **************************************************************************************************/
 use crate::utils::{
     Configs,
-    setting::ConfigSetting,
-    window::ConfigWindow,
+    configuration::Configuration,
 };
 use crate::style::types::{
     icon::FontIcon,
@@ -200,10 +199,8 @@ impl Menubar {
     pub fn view(&self) -> Element<Message> {
         // 一次性获取配置，避免频繁解锁
         let config = self.cfg.lock().unwrap();
-        let ConfigSetting { theme, language, .. } = config.setting;
-        let ConfigWindow { header_height, .. } = config.window;
+        let Configuration { language, header_height, .. } = config.window;
 
-        
         // Logo 图标
         let main_logo: Element<_> = item_icon(self.logo.icon.clone().unwrap_or_default())
             .height(header_height)
