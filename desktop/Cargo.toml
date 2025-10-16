@@ -1,6 +1,56 @@
+#──────────────────────────────────────────────────────────────────────────────────────────────────
 [package]
 name = "desktop"
-version = "0.1.0"
+version = "0.3.0"
+authors = ["Lucien <ldh0sky@163.com>"]
 edition = "2024"
+description = "GUI Client application"
+homepage = "https://loyss.cn"
+license = "Apache-2.0"
+readme = "README.md"
+repository = "https://gitlab.com/rlucien1/guardian.git"
 
+#──────────────────────────────────────────────────────────────────────────────────────────────────
 [dependencies]
+# iced GUI framework
+iced = { workspace = true }
+iced_aw = {workspace = true }
+# 异步运行时
+tokio = { workspace = true }
+# 序列化框架
+serde = { workspace = true }
+# HTTP客户端
+reqwest = { workspace = true }
+# 配置文件框架
+confy = { workspace = true }
+# 日志框架的实现
+log = { workspace = true }
+env_logger = { workspace = true }
+# 时间
+chrono = { workspace = true }
+
+# 路径依赖共享库
+# common = { path = "../common" }
+
+#──────────────────────────────────────────────────────────────────────────────────────────────────
+# [target.'cfg(windows)'.build-dependencies]
+# winres = "0.1.12"
+
+#──────────────────────────────────────────────────────────────────────────────────────────────────
+# [[bin]]
+# name = "guardian"
+# path = "src/main.rs"
+
+
+#──────────────────────────────────────────────────────────────────────────────────────────────────
+# [profile.dev]
+# opt-level = 0
+
+
+#──────────────────────────────────────────────────────────────────────────────────────────────────
+# [profile.release]
+# opt-level = 3
+# lto = true
+# strip = true
+
+#───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────

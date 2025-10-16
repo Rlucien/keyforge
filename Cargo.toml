@@ -12,11 +12,14 @@
 # @n http://www.loyss.cn
 #──────────────────────────────────────────────────────────────────────────────────────────────────
 
+
+#──────────────────────────────────────────────────────────────────────────────────────────────────
 [workspace]
 resolver = "2"       # 使用 Cargo v2 依赖解析器，确保依赖一致性
 members = ["common","desktop", "server",]
 
 
+#──────────────────────────────────────────────────────────────────────────────────────────────────
 [workspace.dependencies]
 # 声明公共依赖，所有成员通过 `xxx.workspace = true` 引用
 ## GUI 组件
@@ -30,12 +33,16 @@ iced_aw = { version = "0.12.2", default-features = false, features = [
 ## 异步运行时
 tokio = { version = "1.47.1", features = ["full"] }
 
-## Web 服务器
+## server
 axum = { version = "0.8.4", features = ["tokio"] }
 
-## Web 客户端
+## desktop
+thiserror = "2.0.16"
+
+## 网络
 reqwest = { version = "0.12.23", features = ["json", "stream"] }
 confy = "1.0.0"
+
 
 ## 数据库
 serde = { version = "1.0.228", features = ["derive"] }
@@ -46,13 +53,14 @@ sqlx = { version = "0.8.6", features = ["mysql", "runtime-tokio-native-tls", "ma
 env_logger = "0.11.8"
 log = "0.4.28"
 
-
+## 时间
 chrono = { version = "0.4.42" }
 
 once_cell = "1.21.3"
-thiserror = "2.0.16"
+
 tracing = "0.1.41"
 tracing-subscriber = { version = "0.3.20", features = ["env-filter", "fmt"] }
 tower-http = { version = "0.6.6", features = ["trace"] }
+
 aes-gcm = "0.10.3"
 hex = "0.4.3"
